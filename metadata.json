@@ -1,0 +1,6 @@
+{
+  "name": "App Assistant & Recreator",
+  "description": "Aplicación de asistencia y reconstrucción de proyectos en AI Studio.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
