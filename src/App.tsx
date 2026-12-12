@@ -82,7 +82,7 @@ const INITIAL_PLATFORMS: Platform[] = [
 
 export default function App() {
   const [activeTabNav, setActiveTabNav] = useState<'inicio' | 'carrito' | 'admin'>('inicio');
-  const [cart, setCart] = useState<string[]>(['netflix', 'hbomax']);
+  const [cart, setCart] = useState<string[]>([]);
   const [whatsappNumber] = useState('+573001234567');
 
   // Customer Form State in Cart
