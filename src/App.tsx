@@ -20,7 +20,6 @@ import {
   Music,
   Lightbulb,
   ArrowLeft,
-  Bell,
   DollarSign,
   Edit,
   Lock,
@@ -30,6 +29,7 @@ import {
   Phone,
   CheckCircle
 } from 'lucide-react';
+import { PWAInstallButton } from './components/PWAInstallButton';
 
 interface Platform {
   id: string;
@@ -122,7 +122,7 @@ export default function App() {
   const [newPlatformCategory, setNewPlatformCategory] = useState('Streaming');
   const [newPlatformDesc, setNewPlatformDesc] = useState('');
 
-  // Orders notification state
+  // Orders state & Admin WhatsApp confirmation state
   const [orders, setOrders] = useState<OrderItem[]>(() => {
     try {
       const saved = localStorage.getItem('streamhub_orders');
@@ -131,8 +131,10 @@ export default function App() {
       return [];
     }
   });
-  const [showNotifications, setShowNotifications] = useState(false);
-  const [unreadCount, setUnreadCount] = useState(0);
+  const [confirmName, setConfirmName] = useState('');
+  const [confirmPhone, setConfirmPhone] = useState('');
+  const [confirmPlatforms, setConfirmPlatforms] = useState('');
+  const [confirmTotal, setConfirmTotal] = useState('');
 
   useEffect(() => {
     try {
@@ -229,7 +231,6 @@ export default function App() {
     };
 
     setOrders(prev => [newOrder, ...prev]);
-    setUnreadCount(prev => prev + 1);
     setLastOrderDetails({
       name: customerName.trim(),
       whatsapp: customerWhatsapp.trim(),
@@ -277,68 +278,64 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 font-sans pb-24 relative overflow-x-clip">
+    <div className="min-h-screen bg-slate-950 text-slate-100 font-sans pb-12 relative overflow-x-clip">
       {/* Top Announcement Bar */}
-      <div className="bg-gradient-to-r from-cyan-500 via-indigo-600 to-purple-600 text-white py-2 px-4 shadow-md flex items-center justify-between text-xs font-bold tracking-wide">
-        <span></span>
-        <span>ENTREGA INMEDIATA | CUENTAS 100% ORIGINALES | SOPORTE 24/7 🌍</span>
-        <div className="flex items-center gap-3">
-          <div className="relative">
-            <button 
-              onClick={() => {
-                setShowNotifications(!showNotifications);
-                setUnreadCount(0);
-              }}
-              className="p-1.5 rounded-full bg-white/20 hover:bg-white/30 transition-colors relative flex items-center justify-center text-white"
-              title="Notificaciones de Pedidos"
-            >
-              <Bell className="w-4 h-4" />
-              {unreadCount > 0 && (
-                <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-amber-400 text-slate-950 text-[10px] font-black flex items-center justify-center animate-bounce">
-                  {unreadCount}
-                </span>
-              )}
-            </button>
-
-            {/* Notifications Dropdown */}
-            {showNotifications && (
-              <div className="absolute right-0 mt-2 w-80 bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl z-50 p-4 text-left text-slate-100">
-                <div className="flex items-center justify-between mb-3 pb-2 border-b border-slate-800">
-                  <span className="font-bold text-sm flex items-center gap-2">
-                    <Bell className="w-4 h-4 text-cyan-400" /> Pedidos Recientes
-                  </span>
-                  <button 
-                    onClick={() => setShowNotifications(false)}
-                    className="text-slate-400 hover:text-white"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                </div>
-
-                {orders.length === 0 ? (
-                  <p className="text-xs text-slate-400 text-center py-6">No hay pedidos registrados todavía.</p>
-                ) : (
-                  <div className="space-y-3 max-h-64 overflow-y-auto pr-1">
-                    {orders.map((ord) => (
-                      <div key={ord.id} className="p-3 bg-slate-950 rounded-xl border border-slate-800 text-xs space-y-1">
-                        <div className="flex items-center justify-between text-slate-400">
-                          <span>{ord.customerName} ({ord.customerWhatsapp})</span>
-                          <span>{ord.time}</span>
-                        </div>
-                        <p className="font-semibold text-white">{ord.platforms.join(', ')}</p>
-                        <div className="flex items-center justify-between text-cyan-400 font-bold pt-1 border-t border-slate-900">
-                          <span>Total:</span>
-                          <span>${ord.total.toLocaleString()}</span>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
+      <div className="bg-gradient-to-r from-cyan-500 via-indigo-600 to-purple-600 text-white py-2 px-4 shadow-md flex items-center justify-between gap-2 text-xs font-bold tracking-wide">
+        <div className="flex items-center">
+          <PWAInstallButton />
         </div>
+        <span className="truncate text-center flex-1">ENTREGA INMEDIATA | CUENTAS 100% ORIGINALES | SOPORTE 24/7 🌍</span>
+        <span className="w-2"></span>
       </div>
+
+      {/* Top Sticky Navigation Bar */}
+      <nav className="sticky top-0 z-40 bg-slate-950/90 backdrop-blur-xl border-b border-slate-800/80 py-2 px-4 shadow-lg">
+        <div className="max-w-lg mx-auto flex items-center justify-between gap-2 bg-slate-900/90 border border-slate-800 rounded-2xl p-1">
+          <button 
+            type="button"
+            onClick={() => {
+              setActiveTabNav('inicio');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            className={`flex-1 py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 text-xs font-bold transition-all ${activeTabNav === 'inicio' ? 'bg-cyan-500/15 text-cyan-400 border border-cyan-500/30 shadow-sm' : 'text-slate-400 hover:text-slate-200'}`}
+          >
+            <Home className="w-4 h-4" />
+            <span>Inicio</span>
+          </button>
+
+          <button 
+            type="button"
+            onClick={() => {
+              setActiveTabNav('carrito');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            className={`flex-1 py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 text-xs font-bold relative transition-all ${activeTabNav === 'carrito' ? 'bg-cyan-500/15 text-cyan-400 border border-cyan-500/30 shadow-sm' : 'text-slate-400 hover:text-slate-200'}`}
+          >
+            <ShoppingCart className="w-4 h-4" />
+            <span>Carrito</span>
+            {cart.length > 0 && (
+              <span className="px-1.5 py-0.5 rounded-full bg-cyan-500 text-slate-950 text-[10px] font-black leading-none">
+                {cart.length}
+              </span>
+            )}
+          </button>
+
+          <button 
+            type="button"
+            onClick={() => {
+              setActiveTabNav('admin');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            className={`flex-1 py-2 px-3 rounded-xl flex items-center justify-center gap-1.5 text-xs font-bold transition-all ${activeTabNav === 'admin' ? 'bg-cyan-500/15 text-cyan-400 border border-cyan-500/30 shadow-sm' : 'text-slate-400 hover:text-slate-200'}`}
+          >
+            <Settings className="w-4 h-4" />
+            <span>Admin</span>
+          </button>
+        </div>
+      </nav>
+
+      {activeTabNav === 'inicio' && (
+        <>
 
       {/* Cinematic Banner */}
       <section className="py-8 px-4 flex flex-col items-center justify-center bg-slate-950 border-b border-slate-800">
@@ -397,10 +394,13 @@ export default function App() {
         </p>
       </div>
 
-      {/* FLOATING PROMINENT CART BAR */}
-      <div className="sticky top-3 z-40 max-w-lg mx-auto px-4 py-2">
+      {/* FLOATING PROMINENT CART BAR (visible on Inicio) */}
+      <div className="sticky top-14 z-30 max-w-lg mx-auto px-4 py-2">
         <div 
-          onClick={() => setActiveTabNav('carrito')}
+          onClick={() => {
+            setActiveTabNav('carrito');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }}
           className="cursor-pointer bg-gradient-to-r from-cyan-600 via-indigo-600 to-purple-600 text-white rounded-2xl p-2.5 sm:p-3 shadow-2xl flex items-center justify-between gap-2 border border-cyan-400/30 backdrop-blur-md transition-transform hover:scale-[1.01]"
         >
           <div className="flex items-center gap-2.5 min-w-0">
@@ -430,6 +430,8 @@ export default function App() {
           </div>
         </div>
       </div>
+        </>
+      )}
 
       <main className="max-w-6xl mx-auto px-4 py-8">
         {/* TAB 1: INICIO (Platform Selector Grid strictly in 3 columns) */}
@@ -762,6 +764,111 @@ export default function App() {
                   </button>
                 </div>
 
+                {/* Section 0: Confirm Customer Order via WhatsApp */}
+                <div className="p-5 bg-slate-950 rounded-2xl border border-emerald-500/30 space-y-4">
+                  <div>
+                    <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                      <MessageCircle className="w-4 h-4 text-emerald-400" /> Confirmar Recepción de Pedido al Cliente
+                    </h3>
+                    <p className="text-[11px] text-slate-400 mt-1">
+                      Envía un mensaje directo por WhatsApp confirmando que recibiste el pedido y que quedas atento a la transferencia para enviar las plataformas.
+                    </p>
+                  </div>
+
+                  {orders.length > 0 && (
+                    <div className="space-y-1.5">
+                      <span className="text-[11px] text-cyan-400 font-semibold block">Cargar datos de un pedido reciente:</span>
+                      <div className="flex flex-wrap gap-2">
+                        {orders.slice(0, 4).map((ord) => (
+                          <button
+                            key={ord.id}
+                            type="button"
+                            onClick={() => {
+                              setConfirmName(ord.customerName);
+                              setConfirmPhone(ord.customerWhatsapp);
+                              setConfirmPlatforms(ord.platforms.join(', '));
+                              setConfirmTotal(ord.total.toLocaleString());
+                            }}
+                            className="px-2.5 py-1.5 bg-slate-900 hover:bg-slate-800 border border-slate-700 rounded-lg text-[11px] text-slate-200 transition-colors"
+                          >
+                            {ord.customerName} (${ord.total.toLocaleString()})
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    <div>
+                      <label className="text-slate-400 block mb-1">Nombre del Cliente *</label>
+                      <input
+                        type="text"
+                        placeholder="Ej: Carlos Pérez"
+                        value={confirmName}
+                        onChange={(e) => setConfirmName(e.target.value)}
+                        className="w-full px-3 py-2 bg-slate-900 border border-slate-800 rounded-xl text-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-slate-400 block mb-1">Celular / WhatsApp del Cliente *</label>
+                      <input
+                        type="tel"
+                        placeholder="Ej: 3001234567"
+                        value={confirmPhone}
+                        onChange={(e) => setConfirmPhone(e.target.value)}
+                        className="w-full px-3 py-2 bg-slate-900 border border-slate-800 rounded-xl text-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-slate-400 block mb-1">Plataformas (opcional)</label>
+                      <input
+                        type="text"
+                        placeholder="Ej: Netflix, HBO Max"
+                        value={confirmPlatforms}
+                        onChange={(e) => setConfirmPlatforms(e.target.value)}
+                        className="w-full px-3 py-2 bg-slate-900 border border-slate-800 rounded-xl text-white"
+                      />
+                    </div>
+                    <div>
+                      <label className="text-slate-400 block mb-1">Valor a transferir (opcional)</label>
+                      <input
+                        type="text"
+                        placeholder="Ej: 20,000"
+                        value={confirmTotal}
+                        onChange={(e) => setConfirmTotal(e.target.value)}
+                        className="w-full px-3 py-2 bg-slate-900 border border-slate-800 rounded-xl text-white"
+                      />
+                    </div>
+                  </div>
+
+                  {(() => {
+                    const digits = confirmPhone.replace(/\D/g, '');
+                    const normalizedPhone = digits.length === 10 && digits.startsWith('3') ? `57${digits}` : digits;
+                    const greeting = confirmName.trim() ? `Hola *${confirmName.trim()}*` : 'Hola';
+                    const comboPart = confirmPlatforms.trim() ? ` de *${confirmPlatforms.trim()}*` : '';
+                    const totalPart = confirmTotal.trim() ? ` por un valor de *$${confirmTotal.trim()}*` : '';
+                    const msg = `${greeting}, te confirmamos que hemos recibido tu pedido${comboPart}${totalPart} en *Servicios Pioners*. Quedamos atentos a tu transferencia y comprobante para realizar el envío respectivo de tus plataformas. ¡Gracias por tu compra!`;
+                    const waUrl = `https://wa.me/${normalizedPhone}?text=${encodeURIComponent(msg)}`;
+
+                    return (
+                      <a
+                        href={normalizedPhone ? waUrl : '#'}
+                        target={normalizedPhone ? '_blank' : undefined}
+                        rel="noreferrer"
+                        onClick={(e) => {
+                          if (!normalizedPhone || !confirmName.trim()) {
+                            e.preventDefault();
+                            alert('Por favor ingresa el nombre y el número de celular del cliente.');
+                          }
+                        }}
+                        className="w-full py-3 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-2 transition-colors shadow-lg shadow-emerald-600/20"
+                      >
+                        <MessageCircle className="w-4 h-4 fill-current" /> Enviar Confirmación de Pedido por WhatsApp
+                      </a>
+                    );
+                  })()}
+                </div>
+
                 {/* Section 1: Change Admin PIN */}
                 <div className="p-5 bg-slate-950 rounded-2xl border border-slate-800 space-y-3">
                   <h3 className="text-sm font-bold text-white flex items-center gap-2">
@@ -982,53 +1089,16 @@ export default function App() {
         </div>
       )}
 
-      {/* Floating WhatsApp Button */}
+      {/* Floating WhatsApp Button (Bottom-Left so bottom-right stays clear) */}
       <a 
         href={`https://wa.me/${whatsappNumber}?text=Hola,%20deseo%20más%20información%20sobre%20las%20cuentas%20de%20streaming.`}
         target="_blank"
         rel="noreferrer"
-        className="fixed bottom-20 right-6 z-50 w-14 h-14 rounded-full bg-emerald-500 hover:bg-emerald-400 text-white flex items-center justify-center shadow-2xl shadow-emerald-500/50 transition-transform hover:scale-110"
+        className="fixed bottom-5 left-4 sm:bottom-6 sm:left-6 z-40 w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-emerald-500 hover:bg-emerald-400 text-white flex items-center justify-center shadow-2xl shadow-emerald-500/40 transition-transform hover:scale-110"
         title="Soporte WhatsApp"
       >
-        <MessageCircle className="w-8 h-8 fill-current" />
+        <MessageCircle className="w-7 h-7 sm:w-8 sm:h-8 fill-current" />
       </a>
-
-      {/* Bottom Navigation Bar */}
-      <nav className="fixed bottom-0 left-0 right-0 z-40 bg-slate-950/95 backdrop-blur-xl border-t border-slate-800 py-3 px-6">
-        <div className="max-w-md mx-auto flex items-center justify-around">
-          <button 
-            type="button"
-            onClick={() => setActiveTabNav('inicio')}
-            className={`flex flex-col items-center gap-1 transition-colors ${activeTabNav === 'inicio' ? 'text-cyan-400' : 'text-slate-400 hover:text-slate-200'}`}
-          >
-            <Home className="w-5 h-5" />
-            <span className="text-[11px] font-medium">Inicio</span>
-          </button>
-
-          <button 
-            type="button"
-            onClick={() => setActiveTabNav('carrito')}
-            className={`flex flex-col items-center gap-1 relative transition-colors ${activeTabNav === 'carrito' ? 'text-cyan-400' : 'text-slate-400 hover:text-slate-200'}`}
-          >
-            <ShoppingCart className="w-5 h-5" />
-            <span className="text-[11px] font-medium">Carrito</span>
-            {cart.length > 0 && (
-              <span className="absolute -top-1 -right-2 w-4 h-4 rounded-full bg-cyan-500 text-slate-950 text-[10px] font-black flex items-center justify-center">
-                {cart.length}
-              </span>
-            )}
-          </button>
-
-          <button 
-            type="button"
-            onClick={() => setActiveTabNav('admin')}
-            className={`flex flex-col items-center gap-1 transition-colors ${activeTabNav === 'admin' ? 'text-cyan-400' : 'text-slate-400 hover:text-slate-200'}`}
-          >
-            <Settings className="w-5 h-5" />
-            <span className="text-[11px] font-medium">Admin</span>
-          </button>
-        </div>
-      </nav>
     </div>
   );
 }
